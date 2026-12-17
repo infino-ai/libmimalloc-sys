@@ -102,6 +102,15 @@ fn main() {
         build.define("MI_NO_THP", "1");
     }
 
+    // mimalloc 3.7 defaults allow_thp to 2, which raises the smallest purge
+    // to 2 MiB where transparent huge pages are on, so mi_collect returns
+    // only whole free 2 MiB runs and a fragmented heap gives back far less.
+    // 1 keeps purging at page granularity, as the default was through 3.3.
+    // Android keeps its own default of 0.
+    if version == "v3" && target_os != "android" {
+        build.define("MI_DEFAULT_ALLOW_THP", "1");
+    }
+
     if debug_enabled {
         build.define("MI_DEBUG", "3");
         build.define("MI_SHOW_ERRORS", "1");
